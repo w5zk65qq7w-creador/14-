@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Mi Amor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Quicksand:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; overflow-x: hidden; font-family: 'Montserrat', sans-serif; background: #1a1a1a; color: white; touch-action: none; }
+        .page { display: none; min-height: 100vh; width: 100vw; padding: 20px; box-sizing: border-box; position: relative; overflow-y: auto; touch-action: auto; }
+        .active { display: flex; flex-direction: column; align-items: center; }
+        
+        /* Fondos temáticos */
+        .rapunzel-bg { background: linear-gradient(180deg, #4b0082, #8a2be2); }
+        .stitch-bg { background: #e0f7fa; color: #01579b; }
+        .snoopy-bg { background: #ffffff; color: #222; }
+        
+        canvas { background: rgba(0,0,0,0.1); border-radius: 15px; touch-action: none; border: 2px solid rgba(0,0,0,0.1); }
+        .btn-next { background: #ff4d6d; color: white; padding: 15px 30px; border-radius: 50px; margin-top: 20px; font-weight: bold; border: none; display: none; transition: all 0.3s; }
+        
+        .readable-text { font-size: 1.05rem; line-height: 1.6; text-align: center; max-width: 90%; margin-top: 15px; }
+        .game-instruction { font-size: 0.9rem; margin-bottom: 10px; font-weight: bold; color: inherit; }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="page active rapunzel-bg">
+        <h1 class="text-2xl text-yellow-300 font-bold mt-4">Dibuja el sol de Rapunzel</h1>
+        <p class="game-instruction text-yellow-100">Pasa el dedo por todos los puntos</p>
+        <canvas id="sunCanvas" width="300" height="300"></canvas>
+        <div id="rapunzelContent" class="hidden flex flex-col items-center">
+            <p class="readable-text">Mi amor, hoy 14 de febrero quiero agradecerte por haberme dado la oportunidad de amarte... eres una mujer súper linda que me tiene re enamorada y cada vez me enamora más. Estoy re orgullosa de quién eres, así seas un poquito loca. Quiero ser esa persona que te acompañe en tus sueños, triunfos y pérdidas.</p>
+            <button id="btn1" class="btn-next" onclick="nextPage(2)" style="display:block">Pasar página 📖</button>
+        </div>
+    </div>
+
+    <div id="page2" class="page stitch-bg">
+        <h1 class="text-2xl font-bold mt-4">¡Equilibrio Surfista! 🏄‍♀️</h1>
+        <p id="stitchTask" class="game-instruction">¡No dejes que la pelota caiga al agua!</p>
+        <canvas id="surfCanvas" width="300" height="300"></canvas>
+        <div id="stitchContent" class="hidden flex flex-col items-center pb-10">
+            <p class="readable-text">¡Vidaaaaa, te amo mutooo! Mira que recordé que no sabes surfear, que te acuestas en la tablita y tu apá te empuja jajajaja. Esta página es para recordarte que a pesar de estos tres años nunca dejé de amarte. Eres la musa de mis poemas, dibujos y canciones. Eres mi creatividad y mi felicidad.</p>
+            <button id="btn2" class="btn-next" onclick="nextPage(3)" style="background:#01579b">Siguiente página 🏎️</button>
+        </div>
+    </div>
+
+    <div id="page3" class="page snoopy-bg">
+        <h1 class="text-2xl font-bold mt-4 text-red-600">Esquiva los obstáculos 🏎️</h1>
+        <p id="snoopyTask" class="game-instruction">Esquiva 5 cajas para leer la carta</p>
+        <canvas id="f1Canvas" width="300" height="300"></canvas>
+        <div id="snoopyContent" class="hidden flex flex-col items-center pb-10">
+            <p class="readable-text">Sueño con llegar a la casita con un montón de regalos para ti. Mereces el mundo entero y yo te lo daré todo. Te aseguro una vida llena de locuras, risas y detalles lindos. Mi manera de amar es rara, pero te quiero dar todo lo que mereces y más. ¡Te amo!</p>
+            <button id="btn3" class="btn-next" onclick="nextPage(4)" style="background:#000">Ver mensaje final ❤️</button>
+        </div>
+    </div>
+
+    <div id="page4" class="page flex items-center justify-center bg-pink-50">
+        <div class="text-center p-10 bg-white rounded-3xl shadow-2xl border-4 border-pink-400 max-w-[85%]">
+            <div class="text-6xl mb-6 animate-bounce">❤️</div>
+            <p class="text-pink-600 font-bold text-xl leading-relaxed">
+                "Te extraño muchoooo, ya quiero tenerte en mis brazos, abrazarte y darte muchos besitos."
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function nextPage(n) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page'+n).classList.add('active');
+            if(n===2) initSurf();
+            if(n===3) initF1();
+        }
+
+        // --- JUEGO 1: SOL ---
+        const sC = document.getElementById('sunCanvas'), sCtx = sC.getContext('2d');
+        let dots = [];
+        for(let i=0; i<8; i++) dots.push({x: 150 + 80*Math.cos(i*Math.PI/4), y: 150 + 80*Math.sin(i*Math.PI/4), ok: false});
+        function drawSun() {
+            sCtx.clearRect(0,0,300,300);
+            dots.forEach(d => {
+                sCtx.beginPath(); sCtx.arc(d.x, d.y, 15, 0, 7);
+                sCtx.fillStyle = d.ok ? "#fff" : "#ffd700"; sCtx.fill();
+            });
+            if(dots.every(d => d.ok)) document.getElementById('rapunzelContent').classList.remove('hidden');
+        }
+        sC.addEventListener('touchmove', e => {
+            const r = sC.getBoundingClientRect();
+            dots.forEach(d => { if(Math.hypot(d.x-(e.touches[0].clientX-r.left), d.y-(e.touches[0].clientY-r.top)) < 30) d.ok = true; });
+            drawSun();
+        });
+        drawSun();
+
+        // --- JUEGO 2: SURF (STITCH) ---
+        function initSurf() {
+            const c = document.getElementById('surfCanvas'), ctx = c.getContext('2d');
+            let boardX = 150, ballX = 150, ballY = 50, ballVX = 2, ballVY = 3;
+            let score = 0;
+            function loop() {
+                if(!c.closest('.active') || score >= 350) return;
+                ctx.clearRect(0,0,300,300);
+                // Pelota
+                ballX += ballVX; ballY += ballVY;
+                if(ballX<10 || ballX>290) ballVX *= -1;
+                if(ballY < 10) ballVY *= -1;
+                // Rebote en tabla
+                if(ballY > 240 && ballY < 260 && Math.abs(ballX - boardX) < 50) {
+                    ballVY *= -1.05; ballY = 239; score += 50;
+                }
+                if(ballY > 300) { ballX=150; ballY=50; ballVY=3; score=0; } // Reiniciar si cae
+                
+                ctx.fillStyle = "#01579b"; ctx.beginPath(); ctx.arc(ballX, ballY, 12, 0, 7); ctx.fill();
+                ctx.fillStyle = "#ffa726"; ctx.fillRect(boardX-50, 250, 100, 15);
+                
+                if(score >= 350) {
+                    document.getElementById('stitchContent').classList.remove('hidden');
+                    document.getElementById('btn2').style.display = 'block';
+                    document.getElementById('stitchTask').innerText = "¡Lo lograste, Stitch!";
+                }
+                requestAnimationFrame(loop);
+            }
+            c.addEventListener('touchmove', e => {
+                e.preventDefault();
+                boardX = e.touches[0].clientX - c.getBoundingClientRect().left;
+            });
+            loop();
+        }
+
+        // --- JUEGO 3: F1 (SNOOPY) ---
+        function initF1() {
+            const c = document.getElementById('f1Canvas'), ctx = c.getContext('2d');
+            let carX = 135, obsX = Math.random()*150 + 50, obsY = -50, count = 0;
+            function loop() {
+                if(!c.closest('.active') || count >= 5) return;
+                ctx.clearRect(0,0,300,300);
+                ctx.fillStyle = "#444"; ctx.fillRect(50, 0, 200, 300);
+                // Obstáculo
+                ctx.fillStyle = "#000"; ctx.fillRect(obsX, obsY, 40, 40);
+                obsY += 4;
+                if(obsY > 300) { obsY = -50; obsX = Math.random()*150 + 50; count++; }
+                // Choque
+                if(obsY > 210 && obsY < 260 && Math.abs(carX - obsX) < 35) {
+                    obsY = -50; count = 0; // Reiniciar
+                }
+                // Carro
+                ctx.fillStyle = "red"; ctx.fillRect(carX, 230, 30, 50);
+                document.getElementById('snoopyTask').innerText = `Esquiva: ${5-count} más`;
+
+                if(count >= 5) {
+                    document.getElementById('snoopyContent').classList.remove('hidden');
+                    document.getElementById('btn3').style.display = 'block';
+                    document.getElementById('snoopyTask').innerText = "¡Llegaste a la meta!";
+                }
+                requestAnimationFrame(loop);
+            }
+            c.addEventListener('touchmove', e => {
+                e.preventDefault();
+                carX = e.touches[0].clientX - c.getBoundingClientRect().left - 15;
+            });
+            loop();
+        }
+    </script>
+</body>
+</html>
